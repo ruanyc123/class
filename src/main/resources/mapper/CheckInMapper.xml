@@ -1,0 +1,88 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.CheckInMapper">
+    <insert id="add">
+        insert into check_in
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id!=null">id,</if>
+            <if test="ActivityId!=null">ActivityId,</if>
+            <if test="volunteerId!=null">volunteerId,</if>
+            <if test="signInTime!=null">signInTime,</if>
+            <if test="signOutTime!=null">signOutTime,</if>
+            <if test="status!=null">status,</if>
+            <if test="organizerId!=null">organizerId,</if>
+            <if test="hours!=null">hours,</if>
+            <if test="checkInStatus!=null">checkInStatus,</if>
+            <if test="reason!=null">reason</if>
+        </trim>
+            <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id!=null">#{id},</if>
+            <if test="ActivityId!=null">#{ActivityId},</if>
+            <if test="volunteerId!=null">#{volunteerId},</if>
+            <if test="signInTime!=null">#{signInTime},</if>
+            <if test="signOutTime!=null">#{signOutTime},</if>
+            <if test="status!=null">#{status},</if>
+                <if test="organizerId!=null">#{organizerId},</if>
+                <if test="hours!=null">#{hours},</if>
+                <if test="checkInStatus!=null">#{checkInStatus}</if>
+        <if test="reason!=null">#{reason}</if>
+            </trim>
+    </insert>
+
+    <update id="update">
+        update check_in
+        <set>
+            <if test="activityId != null">
+                activity_id = #{activityId},
+            </if>
+            <if test="volunteerId != null">
+                volunteer_id = #{volunteerId},
+            </if>
+            <if test="signInTime != null">
+                sign_in_time = #{signInTime},
+            </if>
+            <if test="signOutTime != null">
+                sign_out_time = #{signOutTime},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="organizerId!=null">
+                organizer_id = #{organizerId},
+            </if>
+            <if test="hours!=null">
+                hours = #{hours},
+            </if>
+            <if test="checkInStatus!=null">
+                check_in_status = #{checkInStatus},
+            </if>
+            <if test="reason!=null">
+                reason = #{reason},
+            </if>
+        </set>
+        where id=#{id}
+    </update>
+
+    <delete id="deleteBatch">
+            delete from check_in where id in
+            <foreach collection="ids" item="id" separator="," open="(" close=")">
+                #{id}
+            </foreach>
+    </delete>
+
+
+    <select id="selectAll" resultType="com.example.entity.CheckIn">
+        select check_in.*, activity.name as activityName, volunteer.name as volunteerName from check_in
+        left join activity on check_in.activity_id = activity.id
+        left join volunteer on check_in.volunteer_id = volunteer.id
+        <where>
+            <if test="activityName!=null and activityName!=''">and activity.name like concat('%',#{ActivityName},'%')
+            </if>
+            <if test="volunteerId!=null and volunteerId!=''">and volunteer.id = #{VolunteerId}
+            </if>
+            <if test="organizerId!=null and organizerId!=''">and activity.organizer_id = #{organizerId}
+            </if>
+        </where>
+    </select>
+</mapper>

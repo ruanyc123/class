@@ -1,0 +1,98 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.PostsMapper">
+
+<!--    (name,activity_type_id,content,start_time,end_time,status,img,intro, address,points,max_num,current_num,time)-->
+<!--    values (#{name},#{activityTypeId},#{content},#{startTime},#{endTime},#{status},#{img},#{intro}, #{address},#{points},#{maxNum},#{currentNum},#{time})-->
+       <insert id="add">
+            insert into keshe.posts
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="name != null">name,</if>
+                <if test="postTypeId != null">post_type_id,</if>
+                <if test="content != null">content,</if>
+                <if test="status != null">status,</if>
+                <if test="img != null">img,</if>
+                <if test="intro != null">intro,</if>
+                <if test="volunteerId != null">volunteer_id,</if>
+                <if test="viewCount != null">view_count,</if>
+                <if test="time != null">time,</if>
+            </trim>
+                <trim prefix="values (" suffix=")" suffixOverrides=",">
+                    <if test="name != null">#{name},</if>
+                    <if test="postTypeId != null">#{postTypeId},</if>
+                    <if test="content != null">#{content},</if>
+                    <if test="status != null">#{status},</if>
+                    <if test="img != null">#{img},</if>
+                    <if test="intro != null">#{intro},</if>
+                    <if test="volunteerId != null">#{volunteerId},</if>
+                    <if test="viewCount != null">#{viewCount},</if>
+                    <if test="time != null">#{time},</if>
+                </trim>
+    </insert>
+
+    <update id="update">
+        update posts
+        <set>
+            <if test="name != null">
+                name = #{name},
+            </if>
+            <if test="postTypeId != null">
+                post_type_id = #{postTypeId},
+            </if>
+            <if test="img != null">
+                img = #{img},
+            </if>
+            <if test="intro != null">
+                intro = #{intro},
+            </if>
+            <if test="content != null">
+                content = #{content},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="time != null">
+                time = #{time},
+            </if>
+            <if test="viewCount != null">
+                view_count = #{viewCount},
+            </if>
+            <if test="volunteerId != null">
+                volunteer_id = #{volunteerId},
+            </if>
+        </set>
+        where id=#{id}
+    </update>
+
+    <delete id="deleteBatch">
+            delete from posts where id in
+            <foreach collection="ids" item="id" separator="," open="(" close=")">
+                #{id}
+            </foreach>
+    </delete>
+
+    <select id="selectByName" resultType="com.example.entity.Posts">
+        select * from posts where name=#{name}
+    </select>
+    <select id="selectAll" resultType="com.example.entity.Posts">
+        select posts.*,post_type.name as post_type_name, volunteer.name as volunteer_name from posts
+            left join keshe.post_type on posts.post_type_id = post_type.id
+            left join keshe.volunteer on posts.volunteer_id = volunteer.id
+        <where>
+            <if test="name != null"> and posts.name like concat('%', #{name}, '%')</if>
+            <if test="volunteerId != null"> and posts.volunteer_id = #{volunteerId}</if>
+            <if test="postTypeId != null"> and posts.post_type_id = #{postTypeId}</if>
+            <if test="status != null"> and posts.status like concat('%', #{status}, '%')</if>
+        </where>
+        order by time  desc
+    </select>
+
+    <select id="loadHotPosts" resultType="com.example.entity.Posts">
+        select posts.*,post_type.name as post_type_name, volunteer.name as volunteer_name,volunteer.avatar as volunteer_avatar from posts
+        left join keshe.post_type on posts.post_type_id = post_type.id
+        left join keshe.volunteer on posts.volunteer_id = volunteer.id
+        where posts.status = '审核通过'
+        order by posts.view_count desc
+    </select>
+</mapper>
