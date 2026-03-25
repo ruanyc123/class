@@ -4,4 +4,6 @@ dist/
 target/
 .idea/
 *.iml
+*.class
+*.jar
 files/
