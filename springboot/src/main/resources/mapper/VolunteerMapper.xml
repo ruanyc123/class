@@ -1,0 +1,132 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.VolunteerMapper">
+    <insert id="add" parameterType="com.example.entity.Volunteer" useGeneratedKeys="true">
+        insert into `volunteer`
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="username != null">username,</if>
+            <if test="password != null">password,</if>
+            <if test="name != null">name,</if>
+            <if test="phone != null">phone,</if>
+            <if test="email != null">email,</if>
+            <if test="avatar != null">avatar,</if>
+            <if test="role != null">role,</if>
+            <if test="identityName != null">identity_name,</if>
+            <if test="identityNo != null">identity_no,</if>
+            <if test="identityFrontImg != null">identity_front_img,</if>
+            <if test="identityBackImg != null">identity_back_img,</if>
+            <if test="status != null">status,</if>
+            <if test="points != null">points,</if>
+            <if test="hours != null">hours,</if>
+            <if test="refuseReason != null">refuse_reason,</if>
+            <if test="openId != null">open_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="username != null">#{username},</if>
+            <if test="password != null">#{password},</if>
+            <if test="name != null">#{name},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="email != null">#{email},</if>
+            <if test="avatar != null">#{avatar},</if>
+            <if test="role != null">#{role},</if>
+            <if test="identityName != null">#{identityName},</if>
+            <if test="identityNo != null">#{identityNo},</if>
+            <if test="identityFrontImg != null">#{identityFrontImg},</if>
+            <if test="identityBackImg != null">#{identityBackImg},</if>
+            <if test="status != null">#{status},</if>
+            <if test="points != null">#{points},</if>
+            <if test="hours != null">#{hours},</if>
+            <if test="refuseReason != null">#{refuseReason},</if>
+            <if test="openId != null">#{openId},</if>
+        </trim>
+    </insert>
+
+    <update id="update">
+        update `volunteer`
+        <set>
+            <if test="username != null">
+                username = #{username},
+            </if>
+            <if test="password != null">
+                password = #{password},
+            </if>
+            <if test="name != null">
+                name = #{name},
+            </if>
+            <if test="phone != null">
+                phone = #{phone},
+            </if>
+            <if test="email != null">
+                email = #{email},
+            </if>
+            <if test="avatar != null">
+                avatar = #{avatar},
+            </if>
+            <if test="role != null">
+                role = #{role},
+            </if>
+
+            <if test="identityName != null">
+                identity_name = #{identityName},
+            </if>
+            <if test="identityNo != null">
+                identity_no = #{identityNo},
+            </if>
+            <if test="identityFrontImg != null">
+                identity_front_img = #{identityFrontImg},
+            </if>
+            <if test="identityBackImg != null">
+                identity_back_img = #{identityBackImg},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="points != null">
+                points = #{points},
+            </if>
+            <if test="hours != null">
+                hours = #{hours},
+            </if>
+            <if test="refuseReason != null">
+                refuse_reason = #{refuseReason},
+            </if>
+            <if test="openId != null">
+                open_id = #{openId},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="updateHours">
+        update volunteer v
+            left join (
+                select volunteer_id, coalesce(sum(hours), 0) as total_hours
+                from check_in
+                where status = '已认证'
+                group by volunteer_id
+            ) t on v.id = t.volunteer_id
+        set v.hours = coalesce(t.total_hours, 0);
+
+    </update>
+
+    <delete id="deleteBatch">
+            delete from volunteer where id in
+            <foreach collection="ids" item="id" separator="," open="(" close=")">
+                #{id}
+            </foreach>
+    </delete>
+
+    <select id="selectByUsername" resultType="com.example.entity.Volunteer">
+        select * from volunteer where username=#{username}
+    </select>
+    <select id="selectAll" resultType="com.example.entity.Volunteer">
+        select * from volunteer
+        <where>
+            <if test="name!=null and name!=''">and name like concat('%',#{name},'%')
+            </if>
+        </where>
+    </select>
+</mapper>

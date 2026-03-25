@@ -1,0 +1,67 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.HoursChangeMapper">
+
+    <insert id="add">
+        insert into hours_change
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="checkInId != null">check_in_id,</if>
+            <if test="activityId != null">activity_id,</if>
+            <if test="volunteerId != null">volunteer_id,</if>
+            <if test="oldHours != null">old_hours,</if>
+            <if test="newHours != null">new_hours,</if>
+            <if test="applyReason != null">apply_reason,</if>
+            <if test="material != null">material,</if>
+            <if test="status != null">status,</if>
+            <if test="refuseReason != null">refuse_reason,</if>
+        </trim>
+            <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="checkInId != null">#{checkInId},</if>
+                <if test="activityId != null">#{activityId},</if>
+                <if test="volunteerId != null">#{volunteerId},</if>
+                <if test="oldHours != null">#{oldHours},</if>
+                <if test="newHours != null">#{newHours},</if>
+                <if test="applyReason != null">#{applyReason}</if>
+                <if test="material != null">#{material},</if>
+                <if test="status != null">#{status},</if>
+                <if test="refuseReason != null">#{refuseReason},</if>
+            </trim>
+    </insert>
+
+    <update id="update">
+        update hours_change
+        <set>
+            <if test="checkInId != null">check_in_id = #{checkInId},</if>
+            <if test="activityId != null">activity_id = #{activityId},</if>
+            <if test="volunteerId != null">volunteer_id = #{volunteerId},</if>
+            <if test="oldHours != null">old_hours = #{oldHours},</if>
+            <if test="newHours != null">new_hours = #{newHours},</if>
+            <if test="applyReason != null">apply_reason = #{applyReason},</if>
+            <if test="material != null">material = #{material},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="refuseReason != null">refuse_reason = #{refuseReason},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBatch">
+        delete from hours_change where id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectAll" resultType="com.example.entity.HoursChange">
+        select hc.*, v.name as volunteerName ,a.name as activityName from hours_change hc
+            left join volunteer v on hc.volunteer_id = v.id
+            left join activity a on a.id = hc.activity_id
+        <where>
+            <if test="volunteerName!=null and volunteerName!=''">and v.name like concat('%',#{volunteerName},'%')
+            </if>
+            <if test="status!=null and status!=''">
+                and hc.status like concat('%' ,#{status},'%')
+            </if>
+        </where>
+    </select>
+</mapper>
