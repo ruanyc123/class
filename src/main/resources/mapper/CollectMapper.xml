@@ -1,0 +1,39 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.CollectMapper">
+    <insert id="add">
+            insert into keshe.collect
+                (activity_id, volunteer_id)
+            values (#{activityId}, #{volunteerId})
+    </insert>
+
+    <update id="update">
+        update collect
+        <set>
+            <if test="activityId!=null">activity_id=#{activityId},</if>
+            <if test="volunteerId!=null">volunteer_id= #{volunteerId},</if>
+        </set>
+        where id=#{id}
+    </update>
+
+    <delete id="deleteBatch">
+            delete from collect where id in
+            <foreach collection="ids" item="id" separator="," open="(" close=")">
+                #{id}
+            </foreach>
+    </delete>
+
+    <select id="select" resultType="com.example.entity.Collect">
+        select * from collect where activity_id=#{activityId} and volunteer_id= #{volunteerId}
+    </select>
+    <select id="selectAll" resultType="com.example.entity.Collect">
+        select * from collect
+        <where>
+            <if test="activityId!=null and activityId!=''">and activity_id = #{activityId}
+            </if>
+            <if test="volunteerId!=null and volunteerId!=''">and volunteer_id = #{volunteerId}
+            </if>
+        </where>
+    </select>
+</mapper>

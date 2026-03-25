@@ -1,0 +1,76 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.ApplyMapper">
+    <insert id="add">
+        insert into apply
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="activityId != null">activity_id,</if>
+            <if test="volunteerId != null">volunteer_id,</if>
+            <if test="reason != null">reason,</if>
+            <if test="status != null">status,</if>
+            <if test="refuseReason != null">refuse_reason,</if>
+            <if test="time != null">time,</if>
+            <if test="organizerId!=null">organizer_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="activityId != null">#{activityId},</if>
+            <if test="volunteerId != null">#{volunteerId},</if>
+            <if test="reason != null">#{reason},</if>
+            <if test="status != null">#{status},</if>
+            <if test="refuseReason != null">#{refuseReason},</if>
+            <if test="time != null">#{time},</if>
+            <if test="organizerId!=null">#{organizerId},</if>
+        </trim>
+    </insert>
+
+    <update id="update">
+        update `apply`
+        <set>
+            <if test="activityId != null">
+                activity_id = #{activityId},
+            </if>
+            <if test="volunteerId != null">
+                volunteer_id = #{volunteerId},
+            </if>
+            <if test="reason != null">
+                reason = #{reason},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="refuseReason != null">
+                refuse_reason = #{refuseReason},
+            </if>
+            <if test="time != null">
+                time = #{time},
+            </if>
+            <if test="organizerId!=null">
+                organizer_id = #{organizerId},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBatch">
+            delete from apply where id in
+            <foreach collection="ids" item="id" separator="," open="(" close=")">
+                #{id}
+            </foreach>
+    </delete>
+
+
+    <select id="selectAll" resultType="com.example.entity.Apply">
+        select apply.*, activity.name as activityName, volunteer.name as volunteerName ,activity.start_time as startTime,activity.end_time as endTime from apply
+        left join activity on apply.activity_id = activity.id
+        left join volunteer on apply.volunteer_id = volunteer.id
+        <where>
+            <if test="volunteerId != null"> and apply.volunteer_id = #{volunteerId}</if>
+            <if test="activityName != null"> and activity.name like concat('%', #{activityName}, '%')</if>
+            <if test="status != null"> and apply.status like concat('%', #{status}, '%')</if>
+            <if test="organizerId !=null">and activity.organizer_id = #{organizerId}</if>
+        </where>
+    </select>
+</mapper>

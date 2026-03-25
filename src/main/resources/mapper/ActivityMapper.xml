@@ -1,0 +1,127 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.ActivityMapper">
+
+<!--    (name,activity_type_id,content,start_time,end_time,status,img,intro, address,points,max_num,current_num,time)-->
+<!--    values (#{name},#{activityTypeId},#{content},#{startTime},#{endTime},#{status},#{img},#{intro}, #{address},#{points},#{maxNum},#{currentNum},#{time})-->
+       <insert id="add">
+            insert into keshe.activity
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="name != null">name,</if>
+                <if test="activityTypeId != null">activity_type_id,</if>
+                <if test="content != null">content,</if>
+                <if test="startTime != null">start_time,</if>
+                <if test="endTime != null">end_time,</if>
+                <if test="status != null">status,</if>
+                <if test="img != null">img,</if>
+                <if test="intro != null">intro,</if>
+                <if test="address != null">address,</if>
+                <if test="points != null">points,</if>
+                <if test="maxNum != null">max_num,</if>
+                <if test="currentNum != null">current_num,</if>
+                <if test="time != null">time,</if>
+                <if test="organizerId != null">organizer_id,</if>
+                <if test="applyTime!=null">apply_time,</if>
+                <if test="refuseReason!=null">refuse_reason,</if>
+            </trim>
+            <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="name != null">#{name},</if>
+                <if test="activityTypeId != null">#{activityTypeId},</if>
+                <if test="content != null">#{content},</if>
+                <if test="startTime != null">#{startTime},</if>
+                <if test="endTime != null">#{endTime},</if>
+                <if test="status != null">#{status},</if>
+                <if test="img != null">#{img},</if>
+                <if test="intro != null">#{intro},</if>
+                <if test="address != null">#{address},</if>
+                <if test="points != null">#{points},</if>
+                <if test="maxNum != null">#{maxNum},</if>
+                <if test="currentNum != null">#{currentNum},</if>
+                <if test="time != null">#{time},</if>
+                <if test="organizerId != null">#{organizerId},</if>
+                <if test="applyTime!=null">#{applyTime},</if>
+                <if test="refuseReason!=null">#{refuseReason},</if>
+            </trim>
+    </insert>
+
+    <update id="update">
+        update activity
+        <set>
+            <if test="name != null">
+                name = #{name},
+            </if>
+            <if test="activityTypeId != null">
+                activity_type_id = #{activityTypeId},
+            </if>
+            <if test="img != null">
+                img = #{img},
+            </if>
+            <if test="intro != null">
+                intro = #{intro},
+            </if>
+            <if test="startTime != null">
+                start_time = #{startTime},
+            </if>
+            <if test="endTime != null">
+                end_time = #{endTime},
+            </if>
+            <if test="points != null">
+                points = #{points},
+            </if>
+            <if test="address != null">
+                address = #{address},
+            </if>
+            <if test="content != null">
+                content = #{content},
+            </if>
+            <if test="maxNum != null">
+                max_num = #{maxNum},
+            </if>
+            <if test="currentNum != null">
+                current_num = #{currentNum},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="time != null">
+                time = #{time},
+            </if>
+            <if test="organizerId != null">
+                organizer_id = #{organizerId},
+            </if>
+            <if test="applyTime!=null">
+                apply_time = #{applyTime},
+            </if>
+            <if test="refuseReason!=null">
+                refuse_reason = #{refuseReason},
+            </if>
+        </set>
+        where id=#{id}
+    </update>
+
+    <delete id="deleteBatch">
+            delete from activity where id in
+            <foreach collection="ids" item="id" separator="," open="(" close=")">
+                #{id}
+            </foreach>
+    </delete>
+
+    <select id="selectByName" resultType="com.example.entity.Activity">
+        select * from activity where name=#{name}
+    </select>
+    <select id="selectAll" resultType="com.example.entity.Activity">
+        select activity.*,activity_type.name as activity_type_name from activity left join keshe.activity_type on activity.activity_type_id = activity_type.id
+        <where>
+            <if test="name!=null and name!=''">and activity.name like concat('%',#{name},'%')
+            </if>
+            <if test="activityTypeId!=null and activityTypeId!=''">and activity.activity_type_id=#{activityTypeId}
+            </if>
+            <if test="organizerId!=null and organizerId!=''">and activity.organizer_id= #{organizerId}
+            </if>
+            <if test="status!=null and status!=''">and activity.status= #{status}
+            </if>
+        </where>
+        order by time  desc
+    </select>
+</mapper>

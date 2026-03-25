@@ -1,0 +1,69 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.CommentMapper">
+
+<!--    (name,activity_type_id,content,start_time,end_time,status,img,intro, address,points,max_num,current_num,time)-->
+<!--    values (#{name},#{activityTypeId},#{content},#{startTime},#{endTime},#{status},#{img},#{intro}, #{address},#{points},#{maxNum},#{currentNum},#{time})-->
+       <insert id="add">
+            insert into keshe.comment
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="volunteerId != null">volunteer_id,</if>
+                <if test="relId != null">rel_id,</if>
+                <if test="details!= null">details</if>
+                <if test="module!=null">module</if>
+                <if test="time != null">time,</if>
+            </trim>
+                <trim prefix="values (" suffix=")" suffixOverrides=",">
+                    <if test="volunteerId != null">#{volunteerId},</if>
+                    <if test="relId != null">#{relId},</if>
+                    <if test="details != null">#{details},</if>
+                    <if test="module != null">#{module},</if>
+                    <if test="time != null">#{time},</if>
+                </trim>
+    </insert>
+
+    <update id="update">
+        update comment
+        <set>
+           <if test="relId!=null">
+               rel_id = #{relId},
+           </if>
+            <if test="details != null">
+                details = #{details},
+            </if>
+            <if test="module != null">
+                module = #{module},
+            </if>
+            <if test="time != null">
+                time = #{time},
+            </if>
+            <if test="volunteerId != null">
+                volunteer_id = #{volunteerId},
+            </if>
+        </set>
+        where id=#{id}
+    </update>
+
+    <delete id="deleteBatch">
+            delete from comment where id in
+            <foreach collection="ids" item="id" separator="," open="(" close=")">
+                #{id}
+            </foreach>
+    </delete>
+
+
+    <select id="selectAll" resultType="com.example.entity.Comment">
+        select comment.*,volunteer.name as volunteer_name,volunteer.avatar as volunteer_avatar from comment
+            left join keshe.volunteer on comment.volunteer_id = volunteer.id
+        <where>
+            <if test="details != null"> and comment.details like concat('%', #{details}, '%')</if>
+            <if test="volunteerId != null"> and comment.volunteer_id = #{volunteerId}</if>
+            <if test="module !=null">and comment.module like concat('%',#{module},'%')</if>
+            <if test="relId!=null">and comment.relId=#{relId}</if>
+        </where>
+        order by time  desc
+    </select>
+
+
+</mapper>

@@ -1,0 +1,95 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.OrdersMapper">
+
+<!--    (name,activity_type_id,content,start_time,end_time,status,img,intro, address,points,max_num,current_num,time)-->
+<!--    values (#{name},#{activityTypeId},#{content},#{startTime},#{endTime},#{status},#{img},#{intro}, #{address},#{points},#{maxNum},#{currentNum},#{time})-->
+       <insert id="add">
+           insert into `orders`
+           <trim prefix="(" suffix=")" suffixOverrides=",">
+               <if test="id != null">id,</if>
+               <if test="orderNo != null">order_no,</if>
+               <if test="goodsId != null">goods_id,</if>
+               <if test="volunteerId != null">volunteer_id,</if>
+               <if test="num != null">num,</if>
+               <if test="points != null">points,</if>
+               <if test="consigneeName != null">consignee_name,</if>
+               <if test="consigneePhone != null">consignee_phone,</if>
+               <if test="consigneeAddress != null">consignee_address,</if>
+               <if test="status != null">status,</if>
+               <if test="time != null">time,</if>
+           </trim>
+           <trim prefix="values (" suffix=")" suffixOverrides=",">
+               <if test="id != null">#{id},</if>
+               <if test="orderNo != null">#{orderNo},</if>
+               <if test="goodsId != null">#{goodsId},</if>
+               <if test="volunteerId != null">#{volunteerId},</if>
+               <if test="num != null">#{num},</if>
+               <if test="points != null">#{points},</if>
+               <if test="consigneeName != null">#{consigneeName},</if>
+               <if test="consigneePhone != null">#{consigneePhone},</if>
+               <if test="consigneeAddress != null">#{consigneeAddress},</if>
+               <if test="status != null">#{status},</if>
+               <if test="time != null">#{time},</if>
+           </trim>
+    </insert>
+
+    <update id="update">
+        update `orders`
+        <set>
+            <if test="orderNo != null">
+                order_no = #{orderNo},
+            </if>
+            <if test="goodsId != null">
+                goods_id = #{goodsId},
+            </if>
+            <if test="volunteerId != null">
+                volunteer_id = #{volunteerId},
+            </if>
+            <if test="num != null">
+                num = #{num},
+            </if>
+            <if test="points != null">
+                points = #{points},
+            </if>
+            <if test="consigneeName != null">
+                consignee_name = #{consigneeName},
+            </if>
+            <if test="consigneePhone != null">
+                consignee_phone = #{consigneePhone},
+            </if>
+            <if test="consigneeAddress != null">
+                consignee_address = #{consigneeAddress},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="time != null">
+                time = #{time},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBatch">
+            delete from orders where id in
+            <foreach collection="ids" item="id" separator="," open="(" close=")">
+                #{id}
+            </foreach>
+    </delete>
+
+
+    <select id="selectAll" resultType="com.example.entity.Orders">
+        select orders.*,volunteer.name as volunteerName,goods.name as goodsName from orders
+            left join keshe.volunteer on orders.volunteer_id = volunteer.id
+            left join keshe.goods on goods.id = orders.goods_id
+        <where>
+            <if test="volunteerId != null"> and orders.volunteer_id = #{volunteerId}</if>
+            <if test="orderNo !=null">and orders.order_no like concat('%',#{orderNo},'%')</if>
+        </where>
+        order by time  desc
+    </select>
+
+
+</mapper>
